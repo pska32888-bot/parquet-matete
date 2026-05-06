@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parquet de Grande Instance - Kinshasa / Matete</title>  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f4f6f9;
+      color:#1f2937;
+      transition:0.3s;
+    }
+
+    body.dark{
+      background:#0f172a;
+      color:#f8fafc;
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px 20px;
+      background:#1d4ed8;
+      color:white;
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+
+    nav a{
+      margin:0 8px;
+      color:white;
+      text-decoration:none;
+      font-weight:bold;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    nav a:hover{ text-decoration:underline; }
+
+    button{
+      padding:8px 12px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .hero{
+      background:linear-gradient(90deg,#1d4ed8,#dc2626,#facc15);
+      color:white;
+      text-align:center;
+      padding:60px 20px;
+    }
+
+    section{
+      padding:40px 20px;
+      display:none;
+    }
+
+    section.active{
+      display:block;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:15px;
+      margin-top:20px;
+    }
+
+    .card{
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    body.dark .card{
+      background:#1e293b;
+    }
+
+    input,textarea{
+      width:100%;
+      padding:10px;
+      margin-top:10px;
+      border-radius:6px;
+      border:1px solid #ccc;
+    }
+
+    .stats{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .stat{
+      flex:1;
+      background:white;
+      padding:10px;
+      border-radius:8px;
+      text-align:center;
+    }
+
+    body.dark .stat{background:#1e293b;}
+
+    footer{
+      text-align:center;
+      padding:20px;
+      background:#1d4ed8;
+      color:white;
+      margin-top:30px;
+    }
+
+    .danger{background:#dc2626;color:white;}
+  </style></head><body><header>
+  <div><b>Parquet Matete ⚖️</b></div>  <nav>
+    <a onclick="show('home')">Accueil</a>
+    <a onclick="show('about')">À propos</a>
+    <a onclick="show('services')">Services</a>
+    <a onclick="show('plainte')">Plainte</a>
+    <a onclick="show('admin')">Admin</a>
+  </nav><button onclick="toggleDark()">🌙</button>
+
+</header><section id="home" class="active">
+  <div class="hero">
+    <h1>Parquet de Grande Instance</h1>
+    <p>Kinshasa / Matete 🇨🇩</p>
+  </div>
+</section><section id="about">
+  <h2>À propos</h2>
+  <div class="grid">
+    <div class="card">Mission : appliquer la loi et protéger les citoyens</div>
+    <div class="card">Rôle : poursuite des infractions pénales</div>
+  </div>
+</section><section id="services">
+  <h2>Services</h2>
+  <div class="grid">
+    <div class="card">⚖️ Dépôt de plainte</div>
+    <div class="card">📁 Suivi de dossier</div>
+    <div class="card">👨‍⚖️ Assistance juridique</div>
+  </div>
+</section><section id="plainte">
+  <h2>Dépôt de plainte</h2>  <div class="card">
+    <input id="nom" placeholder="Nom complet" />
+    <input id="objet" placeholder="Objet" />
+    <textarea id="details" placeholder="Détails"></textarea>
+    <button onclick="envoyer()">Envoyer</button>
+  </div>  <h3>Historique</h3>
+  <div id="list"></div>
+</section><section id="admin">
+  <h2>Administration 🔐</h2>  <div class="card" id="loginBox">
+    <input id="pass" type="password" placeholder="Mot de passe" />
+    <button onclick="login()">Connexion</button>
+  </div>  <div id="panel" style="display:none;"><div class="stats">
+  <div class="stat">
+    <h3 id="total">0</h3>
+    <p>Plantes</p>
+  </div>
+</div>
+
+<h3>Liste</h3>
+<div id="adminList"></div>
+
+<button class="danger" onclick="clearAll()">Tout supprimer</button>
+
+  </div>
+</section><footer>
+  Parquet de Matete ⚖️ - RDC 🇨🇩
+</footer><script>
+
+function show(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toggleDark(){
+  document.body.classList.toggle('dark');
+}
+
+function getData(){
+  return JSON.parse(localStorage.getItem("plaintes")||"[]");
+}
+
+function saveData(d){
+  localStorage.setItem("plaintes",JSON.stringify(d));
+}
+
+function envoyer(){
+  let nom=document.getElementById('nom').value;
+  let objet=document.getElementById('objet').value;
+  let details=document.getElementById('details').value;
+
+  if(!nom||!objet){alert("Remplis tout");return;}
+
+  let data=getData();
+  data.push({nom,objet,details});
+  saveData(data);
+
+  afficher();
+}
+
+function afficher(){
+  let data=getData();
+  let div=document.getElementById('list');
+  div.innerHTML="";
+
+  data.forEach(p=>{
+    div.innerHTML+=`<div class='card'><b>${p.nom}</b><br>${p.objet}<br>${p.details}</div>`;
+  });
+}
+
+function login(){
+  let pass=document.getElementById('pass').value;
+
+  if(pass=="admin123"){
+    document.getElementById('panel').style.display="block";
+    document.getElementById('loginBox').style.display="none";
+    loadAdmin();
+  }else alert("Erreur");
+}
+
+function loadAdmin(){
+  let data=getData();
+  document.getElementById('total').innerText=data.length;
+
+  let div=document.getElementById('adminList');
+  div.innerHTML="";
+
+  data.forEach((p,i)=>{
+    div.innerHTML+=`<div class='card'>
+      <b>${p.nom}</b> - ${p.objet}
+      <button onclick='del(${i})'>Supprimer</button>
+    </div>`;
+  });
+}
+
+function del(i){
+  let data=getData();
+  data.splice(i,1);
+  saveData(data);
+  loadAdmin();
+  afficher();
+}
+
+function clearAll(){
+  localStorage.removeItem("plaintes");
+  loadAdmin();
+  afficher();
+}
+
+afficher();
+
+</script></body>
+</html>
